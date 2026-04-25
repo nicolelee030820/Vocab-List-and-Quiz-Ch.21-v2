@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 第21課 · 三段階ヒント付き</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #0b0e14;
+            font-family: 'Segoe UI', 'Noto Sans JP', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #e8edf5;
+        }
+        .quiz-wrapper {
+            max-width: 950px;
+            width: 100%;
+            background: #1a1f2b;
+            border-radius: 36px;
+            padding: 28px 30px 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+            position: relative;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        h1 {
+            font-weight: 500;
+            font-size: 2.1rem;
+            color: #f2e9c2;
+        }
+        .vocab-quick-btn {
+            background: #3d5a73;
+            border: none;
+            border-bottom: 3px solid #1e2f3c;
+            color: #f0e7d2;
+            font-size: 1.3rem;
+            padding: 10px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 0 #1a2933;
+        }
+        .rule-banner {
+            background: linear-gradient(145deg, #d44c2e, #b33a1f);
+            color: #fff7e6;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .progress-track {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .q-indicator {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: #252e3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.4rem;
+            color: #cdd9f0;
+            cursor: pointer;
+            border: 1px solid #3f4a5c;
+        }
+        .q-indicator.active {
+            border: 3px solid #f2c94c;
+            background: #2f3b4e;
+            box-shadow: 0 0 12px #f2c94c66;
+        }
+        .q-indicator.answered {
+            background: #1e4a3b;
+            border-color: #3acf8e;
+            color: white;
+        }
+        .q-indicator.answered::after {
+            content: "✓";
+            font-weight: bold;
+            margin-left: 2px;
+            color: #a0f5c0;
+            font-size: 1.8rem;
+        }
+        .q-indicator.answered span { display: none; }
+        .question-panel {
+            background: #10151e;
+            border-radius: 28px;
+            padding: 32px 28px 24px;
+            margin-bottom: 28px;
+            border: 1px solid #364153;
+        }
+        .sentence-box {
+            background: #1e2632;
+            padding: 30px 24px;
+            border-radius: 22px;
+            text-align: center;
+            font-size: 1.9rem;
+            line-height: 1.6;
+            color: #f3e9d2;
+            border-bottom: 3px solid #596c84;
+        }
+        .blank-highlight {
+            display: inline-block;
+            min-width: 140px;
+            background: #03060a;
+            border-radius: 20px;
+            padding: 0 16px;
+            margin: 0 4px;
+            color: #ffe5a3;
+            font-weight: 700;
+            border: 1px dashed #b9a87c;
+        }
+        .answer-area { margin-top: 28px; }
+        .input-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .input-label {
+            background: #e5a811;
+            color: #0b0e14;
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 8px 24px;
+            border-radius: 40px;
+        }
+        .hint-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .hint-btn {
+            background: #3d4b5f;
+            border: none;
+            border-bottom: 3px solid #1e2733;
+            color: #f0e7d2;
+            font-size: 1.2rem;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.1s;
+        }
+        .hint-btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .hint-messages {
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .hint-msg {
+            background: #202b3a;
+            color: #ffdfa7;
+            padding: 8px 22px;
+            border-radius: 40px;
+            border-left: 4px solid #f2c94c;
+            font-size: 1.2rem;
+        }
+        .kana-input {
+            width: 100%;
+            padding: 18px 22px;
+            font-size: 2rem;
+            background: #0d121b;
+            border: 3px solid #e5a811;
+            border-radius: 60px;
+            color: #f2e3b0;
+            font-family: 'Noto Sans JP', monospace;
+            outline: none;
+        }
+        .action-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .action-btn {
+            background: #2e3b4e;
+            border: none;
+            border-bottom: 4px solid #10161e;
+            color: #f0e7d2;
+            font-size: 1.6rem;
+            font-weight: 600;
+            padding: 16px 10px;
+            border-radius: 80px;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+        }
+        .back-btn { background: #3f4352; }
+        .results-container, .vocab-container {
+            background: #10171f;
+            border-radius: 28px;
+            padding: 24px 22px;
+            margin-top: 20px;
+            border: 1px solid #4f617a;
+        }
+        .score-header { font-size: 2.2rem; text-align: center; margin-bottom: 25px; color: #fadf9e; }
+        .result-item {
+            background: #1c2532;
+            border-radius: 18px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            border-left: 8px solid #3a4a5e;
+        }
+        .correct-mark { color: #6fcf97; } .wrong-mark { color: #e06f6f; }
+        .vocab-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a2230;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .vocab-table th, .vocab-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #2f3b4e;
+        }
+        .star-cell { font-size: 2rem; cursor: pointer; width: 60px; text-align: center; }
+        .star-filled { color: #f5c542; } .star-empty { color: #6a7a8e; }
+        .hidden { display: none; }
+        .footer-note { margin-top: 12px; color: #7c8ba0; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper">
+    <div class="top-bar">
+        <h1>📘 みんなの日本語 第21課</h1>
+        <button class="vocab-quick-btn" id="quickVocabBtn">📖 単語帳</button>
+    </div>
+    <div class="rule-banner" id="ruleBanner">⚠️ 動詞は 普通形 で答えてください！ ⚠️</div>
+    <div class="progress-track" id="progressTrack"></div>
+
+    <div id="quizArea">
+        <div class="question-panel">
+            <div class="sentence-box" id="sentenceDisplay"></div>
+            <div class="answer-area">
+                <div class="input-header">
+                    <span class="input-label">⌨️ ひらがな / カタカナ で入力</span>
+                    <div class="hint-buttons">
+                        <button class="hint-btn" id="hint1Btn">💡1 詞性</button>
+                        <button class="hint-btn" id="hint2Btn" disabled>💡2 英文</button>
+                        <button class="hint-btn" id="hint3Btn" disabled>💡3 初字</button>
+                    </div>
+                </div>
+                <div class="hint-messages">
+                    <div id="hint1Msg" class="hint-msg hidden"></div>
+                    <div id="hint2Msg" class="hint-msg hidden"></div>
+                    <div id="hint3Msg" class="hint-msg hidden"></div>
+                </div>
+                <input type="text" id="answerInput" class="kana-input" placeholder="ここに かいて" autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+        <div class="action-row">
+            <button class="action-btn back-btn hidden" id="prevQuestionBtn">◀ 前の問題に戻る</button>
+            <button class="action-btn" id="nextOrCheckBtn">次の質問</button>
+        </div>
+        <div class="footer-note">🔹 3段階ヒントで答えに近づく！</div>
+    </div>
+
+    <div id="resultsArea" class="results-container hidden">
+        <div class="score-header" id="scoreDisplay">10問中 0 正解</div>
+        <div id="resultList"></div>
+        <button class="action-btn restart-btn" id="restartQuizBtn">↻ もう一度チャレンジ</button>
+        <button class="action-btn vocab-btn" id="showVocabListBtn">📚 単語リストを復習</button>
+    </div>
+
+    <div id="vocabListArea" class="vocab-container hidden">
+        <h2 style="color:#f2c94c; text-align:center;">📖 第21課 単語リスト</h2>
+        <div id="vocabContent"></div>
+        <button class="action-btn back-to-test-btn" id="backToTestBtn">▶ テストに戻る</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const VOCAB_DB = [
+            { pos:'動詞', kanji:'思います', kana:'おもいます', en:'to think', sentences:[
+                { sentence:'この漫画はとても面白いと（ [_____] ）。', answer:'おもう', en:'I think this manga is very interesting.' },
+                { sentence:'明日は雨が降ると（ [_____] ）。', answer:'おもう', en:'I think it will rain tomorrow.' },
+                { sentence:'ミラさんは親切だと（ [_____] ）。', answer:'おもう', en:'I think Mira is kind.' }
+            ]},
+            { pos:'動詞', kanji:'言います', kana:'いいます', en:'to say', sentences:[
+                { sentence:'今朝、彼は「わからない」と（ [_____] ）。', answer:'いった', en:'This morning he said "I don\'t understand".' },
+                { sentence:'そんなひどいことは（ [_____] ）でください。', answer:'いわない', en:'Please don\'t say such terrible things.' },
+                { sentence:'授業で、先生は試験について大切なことを（ [_____] ）。', answer:'いった', en:'In class the teacher said important things about the exam.' }
+            ]},
+            { pos:'動詞', kanji:'勝ちます', kana:'かちます', en:'to win', sentences:[
+                { sentence:'私たちのチームは昨日の試合に（ [_____] ）。', answer:'かった', en:'Our team won the match yesterday.' },
+                { sentence:'努力しなければ（ [_____] ）。', answer:'かたない', en:'If you don\'t make an effort you won\'t win.' },
+                { sentence:'彼は天才だから、いつも簡単に（ [_____] ）ことができます。', answer:'かつ', en:'He is a genius so he can always win easily.' }
+            ]},
+            { pos:'動詞', kanji:'負けます', kana:'まけます', en:'to lose', sentences:[
+                { sentence:'残念ですが、先月の試合で我々は（ [_____] ）。', answer:'まけた', en:'Unfortunately we lost last month\'s match.' },
+                { sentence:'どんなに強くても絶対に（ [_____] ）。', answer:'まけない', en:'No matter how strong, I will never lose.' },
+                { sentence:'試合に（ [_____] ）ことも成長のチャンスだ。', answer:'まける', en:'Losing a match is also a chance to grow.' }
+            ]},
+            { pos:'動詞', kanji:'あります', kana:'あります', en:'to be held', sentences:[
+                { sentence:'来週、駅前でお祭りが（ [_____] ）。', answer:'ある', en:'There will be a festival in front of the station next week.' },
+                { sentence:'明日は授業が（ [_____] ）から、家で勉強する。', answer:'ない', en:'There is no class tomorrow so I will study at home.' },
+                { sentence:'毎年この公園で花火大会が（ [_____] ）。', answer:'ある', en:'There is a fireworks festival in this park every year.' },
+                { sentence:'先週、ここでライブが（ [_____] ）。', answer:'あった', en:'There was a live concert here last week.' }
+            ]},
+            { pos:'動詞', kanji:'役に立ちます', kana:'やくにたちます', en:'to be useful', sentences:[
+                { sentence:'このアプリは勉強に（ [_____] ）。', answer:'やくにたつ', en:'This app is useful for studying.' },
+                { sentence:'古い情報は（ [_____] ）から、新しいデータを探してください。', answer:'やくにたたない', en:'Old information is not useful, so please look for new data.' },
+                { sentence:'どんな経験もいつか（ [_____] ）。', answer:'やくにたつ', en:'Any experience will be useful someday.' },
+                { sentence:'この辞書は漢字の学習に（ [_____] ）。', answer:'やくにたつ', en:'This dictionary is useful for learning kanji.' }
+            ]},
+            { pos:'動詞', kanji:'動きます', kana:'うごきます', en:'to move', sentences:[
+                { sentence:'このロボットは声で（ [_____] ）。', answer:'うごく', en:'This robot moves by voice.' },
+                { sentence:'昨日、エンジンが故障して（ [_____] ）。', answer:'うごかなかった', en:'Yesterday the engine broke down and didn\'t move.' },
+                { sentence:'時計の針が静かに（ [_____] ）。', answer:'うごく', en:'The clock hands move quietly.' },
+                { sentence:'最近、パソコンの動作が遅くて（ [_____] ）。', answer:'うごかない', en:'Recently my computer is slow and doesn\'t work.' }
+            ]},
+            { pos:'動詞', kanji:'辞めます', kana:'やめます', en:'to quit', sentences:[
+                { sentence:'去年の11月、彼は会社を（ [_____] ）。今も無職だ。', answer:'やめた', en:'Last November he quit the company. He is still unemployed.' },
+                { sentence:'体に良くないから、タバコを（ [_____] ）もいいですか。', answer:'やめて', en:'It\'s bad for your health, so may I quit smoking?' }
+            ]},
+            { pos:'動詞', kanji:'気を付けます', kana:'きをつけます', en:'to take care', sentences:[
+                { sentence:'よく（ [_____] ）運転してください。', answer:'きをつけて', en:'Please drive carefully.' },
+                { sentence:'健康に（ [_____] ）ことが大切だ。', answer:'きをつける', en:'Taking care of your health is important.' },
+                { sentence:'試験中は時間にも（ [_____] ）ください。', answer:'きをつけて', en:'Please also pay attention to time during the exam.' }
+            ]},
+            { pos:'動詞', kanji:'留学します', kana:'りゅうがくします', en:'to study abroad', sentences:[
+                { sentence:'来年、カナダに（ [_____] ）。', answer:'りゅうがくする', en:'I will study abroad in Canada next year.' },
+                { sentence:'去年、彼女は日本に（ [_____] ）。', answer:'りゅうがくした', en:'She studied abroad in Japan last year.' }
+            ]},
+            { pos:'名詞', kanji:'漫画', kana:'まんが', en:'comic', sentences:[
+                { sentence:'弟の本棚は、全部（ [_____] ）です。', answer:'まんが', en:'My brother\'s bookshelf is all comics.' },
+                { sentence:'私は未来に自分の（ [_____] ）を描きたいです。', answer:'まんが', en:'I want to draw my own comic in the future.' }
+            ]},
+            { pos:'名詞', kanji:'本当', kana:'ほんとう', en:'true', sentences:[
+                { sentence:'それは（ [_____] ）の話ですか。', answer:'ほんとう', en:'Is that a true story?' },
+                { sentence:'彼が言ったことは（ [_____] ）ではないと思います。', answer:'ほんとう', en:'I think what he said is not true.' }
+            ]},
+            { pos:'名詞', kanji:'嘘', kana:'うそ', en:'lie', sentences:[
+                { sentence:'彼はよく（ [_____] ）をつく。', answer:'うそ', en:'He often tells lies.' },
+                { sentence:'（ [_____] ）は絶対に言わない。', answer:'うそ', en:'I never tell a lie.' }
+            ]},
+            { pos:'名詞', kanji:'自動車', kana:'じどうしゃ', en:'car', sentences:[
+                { sentence:'父は毎日（ [_____] ）会社で働いている。', answer:'じどうしゃ', en:'My father works at a car company every day.' }
+            ]},
+            { pos:'名詞', kanji:'交通', kana:'こうつう', en:'traffic', sentences:[
+                { sentence:'東京の（ [_____] ）はとても便利だ。', answer:'こうつう', en:'Tokyo\'s transportation is very convenient.' }
+            ]},
+            { pos:'名詞', kanji:'物価', kana:'ぶっか', en:'prices', sentences:[
+                { sentence:'最近（ [_____] ）が上がっている。', answer:'ぶっか', en:'Prices have been rising recently.' }
+            ]},
+            { pos:'名詞', kanji:'放送', kana:'ほうそう', en:'broadcast', sentences:[
+                { sentence:'このラジオ（ [_____] ）は毎日聞いている。', answer:'ほうそう', en:'I listen to this radio broadcast every day.' }
+            ]},
+            { pos:'名詞', kanji:'夢', kana:'ゆめ', en:'dream', sentences:[
+                { sentence:'昨夜、怖い（ [_____] ）を見た。', answer:'ゆめ', en:'I had a scary dream last night.' }
+            ]},
+            { pos:'名詞', kanji:'天才', kana:'てんさい', en:'genius', sentences:[
+                { sentence:'彼はピアノの（ [_____] ）だ。', answer:'てんさい', en:'He is a piano genius.' }
+            ]},
+            { pos:'名詞', kanji:'試合', kana:'しあい', en:'match', sentences:[
+                { sentence:'明日、大事な野球の（ [_____] ）がある。', answer:'しあい', en:'There is an important baseball match tomorrow.' }
+            ]},
+            { pos:'名詞', kanji:'意見', kana:'いけん', en:'opinion', sentences:[
+                { sentence:'私はそれに反対の（ [_____] ）です。', answer:'いけん', en:'I have the opposite opinion about that.' }
+            ]},
+            { pos:'名詞', kanji:'話', kana:'はなし', en:'story', sentences:[
+                { sentence:'面白い（ [_____] ）をありがとう。', answer:'はなし', en:'Thank you for the interesting story.' }
+            ]},
+            { pos:'名詞', kanji:'地球', kana:'ちきゅう', en:'Earth', sentences:[
+                { sentence:'（ [_____] ）は温暖化の問題があります。', answer:'ちきゅう', en:'The Earth has the problem of global warming.' }
+            ]},
+            { pos:'名詞', kanji:'月', kana:'つき', en:'moon', sentences:[
+                { sentence:'今夜の（ [_____] ）はとてもきれいだ。', answer:'つき', en:'The moon tonight is very beautiful.' }
+            ]},
+            { pos:'な形容詞', kanji:'無駄', kana:'むだ', en:'wasteful', sentences:[
+                { sentence:'時間を（ [_____] ）にしないで。', answer:'むだ', en:'Don\'t waste your time.' }
+            ]},
+            { pos:'な形容詞', kanji:'不便', kana:'ふべん', en:'inconvenient', sentences:[
+                { sentence:'この辺りはバスが少なくて（ [_____] ）だ。', answer:'ふべん', en:'This area has few buses and is inconvenient.' }
+            ]},
+            { pos:'い形容詞', kanji:'凄い', kana:'すごい', en:'great', sentences:[
+                { sentence:'このアニメの絵は（ [_____] ）です。', answer:'すごい', en:'The art of this anime is amazing.' }
+            ]},
+            { pos:'副詞', kanji:'最近', kana:'さいきん', en:'recently', sentences:[
+                { sentence:'（ [_____] ）、忙しくて友達に会えない。', answer:'さいきん', en:'Recently I am busy and cannot meet my friends.' }
+            ]},
+            { pos:'副詞', kanji:'多分', kana:'たぶん', en:'probably', sentences:[
+                { sentence:'明日は（ [_____] ）雨が降る。', answer:'たぶん', en:'It will probably rain tomorrow.' }
+            ]},
+            { pos:'副詞', kanji:'', kana:'きっと', en:'surely', sentences:[
+                { sentence:'明日は（ [_____] ）晴れる。', answer:'きっと', en:'It will surely be sunny tomorrow.' }
+            ]},
+            { pos:'副詞', kanji:'', kana:'そんなに', en:'not so', sentences:[
+                { sentence:'この本は（ [_____] ）面白くない。', answer:'そんなに', en:'This book is not so interesting.' }
+            ]},
+            { pos:'副詞', kanji:'本当に', kana:'ほんとうに', en:'really', sentences:[
+                { sentence:'その話は（ [_____] ）面白かった。', answer:'ほんとうに', en:'That story was really interesting.' }
+            ]},
+            { pos:'その他', kanji:'について', kana:'について', en:'about', sentences:[
+                { sentence:'日本の文化（ [_____] ）話しましょう。', answer:'について', en:'Let\'s talk about Japanese culture.' }
+            ]},
+            { pos:'外来語', kanji:'', kana:'ニュース', en:'news', sentences:[
+                { sentence:'今朝、（ [_____] ）で事故を知った。', answer:'ニュース', en:'I learned about the accident on the news this morning.' }
+            ]},
+            { pos:'外来語', kanji:'', kana:'アニメ', en:'anime', sentences:[
+                { sentence:'私は毎週新しい（ [_____] ）を見る。', answer:'アニメ', en:'I watch new anime every week.' }
+            ]},
+            { pos:'外来語', kanji:'', kana:'デザイン', en:'design', sentences:[
+                { sentence:'この車の（ [_____] ）が好きだ。', answer:'デザイン', en:'I like the design of this car.' }
+            ]}
+        ];
+
+        let currentQuestions = [];
+        let userAnswers = Array(10).fill('');
+        let currentIndex = 0;
+        let quizFinished = false;
+        let hintLevel = 0; // 0: no hint, 1:词性, 2:英文, 3:首字
+        const starredSet = new Set();
+
+        const progressTrack = document.getElementById('progressTrack');
+        const ruleBanner = document.getElementById('ruleBanner');
+        const sentenceDisplay = document.getElementById('sentenceDisplay');
+        const answerInput = document.getElementById('answerInput');
+        const nextOrCheckBtn = document.getElementById('nextOrCheckBtn');
+        const prevQuestionBtn = document.getElementById('prevQuestionBtn');
+        const quizArea = document.getElementById('quizArea');
+        const resultsArea = document.getElementById('resultsArea');
+        const vocabListArea = document.getElementById('vocabListArea');
+        const quickVocabBtn = document.getElementById('quickVocabBtn');
+        const backToTestBtn = document.getElementById('backToTestBtn');
+        const hint1Btn = document.getElementById('hint1Btn');
+        const hint2Btn = document.getElementById('hint2Btn');
+        const hint3Btn = document.getElementById('hint3Btn');
+        const hint1Msg = document.getElementById('hint1Msg');
+        const hint2Msg = document.getElementById('hint2Msg');
+        const hint3Msg = document.getElementById('hint3Msg');
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateQuiz() {
+            const shuffled = shuffle([...VOCAB_DB]);
+            const selected = shuffled.slice(0, 10);
+            return shuffle(selected.map(v => {
+                const rand = Math.floor(Math.random() * v.sentences.length);
+                const s = v.sentences[rand];
+                return { sentence: s.sentence, answer: s.answer, pos: v.pos, enSentence: s.en };
+            }));
+        }
+
+        function resetHints() {
+            hintLevel = 0;
+            hint1Btn.disabled = false;
+            hint2Btn.disabled = true;
+            hint3Btn.disabled = true;
+            hint1Msg.classList.add('hidden');
+            hint2Msg.classList.add('hidden');
+            hint3Msg.classList.add('hidden');
+        }
+
+        function initQuiz() {
+            currentQuestions = generateQuiz();
+            userAnswers = Array(10).fill('');
+            currentIndex = 0;
+            quizFinished = false;
+            quizArea.classList.remove('hidden');
+            resultsArea.classList.add('hidden');
+            vocabListArea.classList.add('hidden');
+            ruleBanner.classList.remove('hidden');
+            progressTrack.classList.remove('hidden');
+            quickVocabBtn.classList.remove('hidden');
+            resetHints();
+            renderProgressIndicators();
+            renderQuestionByIndex(currentIndex);
+            updateButtons();
+            answerInput.focus();
+        }
+
+        function renderProgressIndicators() {
+            progressTrack.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const ind = document.createElement('div');
+                ind.className = 'q-indicator';
+                if (i === currentIndex && !quizFinished) ind.classList.add('active');
+                if (userAnswers[i].trim() !== '') ind.classList.add('answered');
+                const span = document.createElement('span');
+                span.textContent = i + 1;
+                ind.appendChild(span);
+                ind.addEventListener('click', () => {
+                    if (quizFinished) return;
+                    saveCurrentAnswer();
+                    currentIndex = i;
+                    renderQuestionByIndex(currentIndex);
+                    updateButtons();
+                    resetHints();
+                    renderProgressIndicators();
+                    answerInput.focus();
+                });
+                progressTrack.appendChild(ind);
+            }
+        }
+
+        function saveCurrentAnswer() {
+            if (!quizFinished && currentIndex >= 0 && currentIndex < 10) {
+                userAnswers[currentIndex] = answerInput.value.trim();
+            }
+        }
+
+        function renderQuestionByIndex(index) {
+            const q = currentQuestions[index];
+            sentenceDisplay.innerHTML = q.sentence.replace(/\[_____\]/g, '<span class="blank-highlight">＿＿＿</span>');
+            answerInput.value = userAnswers[index] || '';
+            resetHints();
+        }
+
+        function updateButtons() {
+            nextOrCheckBtn.textContent = currentIndex === 9 ? 'チェック' : '次の質問';
+            prevQuestionBtn.classList.toggle('hidden', currentIndex === 0 || quizFinished);
+        }
+
+        function showHint1() {
+            if (quizFinished) return;
+            hint1Msg.textContent = `詞性： ${currentQuestions[currentIndex].pos}`;
+            hint1Msg.classList.remove('hidden');
+            hint1Btn.disabled = true;
+            hint2Btn.disabled = false;
+            hintLevel = 1;
+        }
+
+        function showHint2() {
+            if (quizFinished || hintLevel < 1) return;
+            hint2Msg.textContent = `英文： ${currentQuestions[currentIndex].enSentence}`;
+            hint2Msg.classList.remove('hidden');
+            hint2Btn.disabled = true;
+            hint3Btn.disabled = false;
+            hintLevel = 2;
+        }
+
+        function showHint3() {
+            if (quizFinished || hintLevel < 2) return;
+            const ans = currentQuestions[currentIndex].answer;
+            const firstChar = ans.charAt(0);
+            const remaining = ans.length - 1;
+            const blanks = '_ '.repeat(remaining).trim();
+            hint3Msg.textContent = `初字ヒント： ${firstChar} ${blanks}`;
+            hint3Msg.classList.remove('hidden');
+            hint3Btn.disabled = true;
+            hintLevel = 3;
+        }
+
+        function goToPrev() {
+            if (quizFinished || currentIndex <= 0) return;
+            saveCurrentAnswer();
+            currentIndex--;
+            renderQuestionByIndex(currentIndex);
+            updateButtons();
+            resetHints();
+            renderProgressIndicators();
+            answerInput.focus();
+        }
+
+        function handleNextOrCheck() {
+            if (quizFinished) return;
+            saveCurrentAnswer();
+            if (currentIndex === 9) {
+                finishAndShowResults();
+                return;
+            }
+            currentIndex++;
+            renderQuestionByIndex(currentIndex);
+            updateButtons();
+            resetHints();
+            renderProgressIndicators();
+            answerInput.focus();
+        }
+
+        function finishAndShowResults() {
+            quizFinished = true;
+            let correct = 0;
+            const items = [];
+            currentQuestions.forEach((q, i) => {
+                const ans = userAnswers[i] || '';
+                const ok = ans === q.answer;
+                if (ok) correct++;
+                const icon = ok ? '✅' : '❌';
+                const cls = ok ? 'correct-mark' : 'wrong-mark';
+                const disp = q.sentence.replace(/\[_____\]/g, '<span style="background:#1e3a4d; padding:2px 10px; border-radius:30px;">＿＿＿</span>');
+                const extra = !ok ? `<span class="correct-answer-show"> (正解: ${q.answer})</span>` : '';
+                items.push(`<div class="result-item"><div class="result-status ${cls}">${icon}</div><div class="result-sentence">${disp}<div>あなたの答え: <strong>${ans||'（未入力）'}</strong> ${extra}</div></div></div>`);
+            });
+            document.getElementById('scoreDisplay').textContent = `10問中 ${correct} 正解`;
+            document.getElementById('resultList').innerHTML = items.join('');
+            quizArea.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+            vocabListArea.classList.add('hidden');
+            ruleBanner.classList.remove('hidden');
+            progressTrack.classList.remove('hidden');
+            quickVocabBtn.classList.remove('hidden');
+            resetHints();
+        }
+
+        function buildVocabList() {
+            const categories = { '動詞':[], '名詞':[], 'い形容詞':[], 'な形容詞':[], '副詞':[], 'その他':[], '外来語':[] };
+            const seen = new Set();
+            VOCAB_DB.forEach(v => {
+                if (seen.has(v.kana)) return;
+                seen.add(v.kana);
+                if (categories[v.pos]) categories[v.pos].push(v);
+                else categories['その他'].push(v);
+            });
+            let html = '';
+            for (let cat in categories) {
+                if (!categories[cat].length) continue;
+                html += `<div class="vocab-category"><h3>📌 ${cat}</h3><table class="vocab-table"><tr><th></th><th>ひらがな/カタカナ</th><th>漢字</th><th>英語</th></tr>`;
+                categories[cat].forEach(v => {
+                    const key = v.kana;
+                    const starred = starredSet.has(key);
+                    html += `<tr><td class="star-cell ${starred?'star-filled':'star-empty'}" data-kana="${key}">${starred?'★':'☆'}</td><td>${v.kana}</td><td>${v.kanji||''}</td><td>${v.en}</td></tr>`;
+                });
+                html += `</table></div>`;
+            }
+            document.getElementById('vocabContent').innerHTML = html;
+            document.querySelectorAll('.star-cell').forEach(cell => {
+                cell.addEventListener('click', function() {
+                    const kana = this.dataset.kana;
+                    if (starredSet.has(kana)) {
+                        starredSet.delete(kana);
+                        this.textContent = '☆';
+                        this.classList.remove('star-filled');
+                        this.classList.add('star-empty');
+                    } else {
+                        starredSet.add(kana);
+                        this.textContent = '★';
+                        this.classList.add('star-filled');
+                        this.classList.remove('star-empty');
+                    }
+                });
+            });
+        }
+
+        function showVocabPanel() {
+            buildVocabList();
+            quizArea.classList.add('hidden');
+            resultsArea.classList.add('hidden');
+            vocabListArea.classList.remove('hidden');
+            ruleBanner.classList.add('hidden');
+            progressTrack.classList.add('hidden');
+            quickVocabBtn.classList.add('hidden');
+        }
+
+        function hideVocabAndReturn() {
+            vocabListArea.classList.add('hidden');
+            ruleBanner.classList.remove('hidden');
+            progressTrack.classList.remove('hidden');
+            quickVocabBtn.classList.remove('hidden');
+            if (quizFinished) {
+                resultsArea.classList.remove('hidden');
+            } else {
+                quizArea.classList.remove('hidden');
+                answerInput.focus();
+            }
+        }
+
+        answerInput.addEventListener('input', function() {
+            if (quizFinished) return;
+            userAnswers[currentIndex] = this.value.trim();
+            renderProgressIndicators();
+        });
+
+        hint1Btn.addEventListener('click', showHint1);
+        hint2Btn.addEventListener('click', showHint2);
+        hint3Btn.addEventListener('click', showHint3);
+        nextOrCheckBtn.addEventListener('click', handleNextOrCheck);
+        prevQuestionBtn.addEventListener('click', goToPrev);
+        document.getElementById('restartQuizBtn').addEventListener('click', initQuiz);
+        document.getElementById('showVocabListBtn').addEventListener('click', showVocabPanel);
+        quickVocabBtn.addEventListener('click', showVocabPanel);
+        backToTestBtn.addEventListener('click', hideVocabAndReturn);
+        answerInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !quizFinished) { e.preventDefault(); handleNextOrCheck(); }});
+
+        initQuiz();
+        window.addEventListener('load', ()=> answerInput.focus());
+    })();
+</script>
+</body>
+</html>
